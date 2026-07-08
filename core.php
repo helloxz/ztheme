@@ -64,9 +64,7 @@ add_action('the_content', 'ztheme_parsedown');
 // Pagination
 function ztheme_pagenavi($range = 4) {
     global $paged, $wp_query;
-    if (@!$max_page) {
-        $max_page = $wp_query->max_num_pages;
-    }
+    $max_page = $wp_query->max_num_pages;
     if ($max_page > 1) {
         if (!$paged) {
             $paged = 1;
