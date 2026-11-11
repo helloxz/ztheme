@@ -12,6 +12,258 @@ function ztheme_check_status() {
 }
 add_action('ztheme_status', 'ztheme_check_status');
 
+/**
+ * 把白名单条目归一化为裸 host
+ * 支持：example.com、www.example.com、https://example.com/path、//example.com、*.example.com
+ */
+function ztheme_normalize_domain($entry) {
+    $entry = trim((string) $entry);
+    if ($entry === '') {
+        return '';
+    }
+    
+    // 去掉协议和协议相对前缀
+    $entry = preg_replace('#^[a-z][a-z0-9+.\-]*://#i', '', $entry);
+    $entry = preg_replace('#^//#', '', $entry);
+    
+    // 显式通配符
+    $wildcard = false;
+    if (strpos($entry, '*.') === 0) {
+        $wildcard = true;
+        $entry = substr($entry, 2);
+    }
+    
+    // 只保留 host
+    $host = wp_parse_url('http://' . $entry, PHP_URL_HOST);
+    if (!$host) {
+        $host = $entry;
+    }
+    
+    $host = strtolower(trim($host));
+    $host = rtrim($host, '.');
+    if (strpos($host, 'www.') === 0) {
+        $host = substr($host, 4);
+    }
+    
+    if ($host === '') {
+        return '';
+    }
+    
+    return ($wildcard ? '*.' : '') . $host;
+}
+
+/**
+ * 读取并解析 nofollow 白名单（结果在单次请求内缓存）
+ */
+function ztheme_nofollow_whitelist() {
+    static $whitelist = null;
+    if ($whitelist !== null) {
+        return $whitelist;
+    }
+    
+    $whitelist = array('exact' => array(), 'wildcard' => array());
+    
+    $raw = of_get_option('nofollow_whitelist');
+    if (empty($raw)) {
+        return $whitelist;
+    }
+    
+    $lines = preg_split('/\r\n|\r|\n/', $raw);
+    foreach ($lines as $line) {
+        $line = trim($line);
+        if ($line === '' || $line[0] === '#') {
+            continue;
+        }
+        
+        $domain = ztheme_normalize_domain($line);
+        if ($domain === '') {
+            continue;
+        }
+        
+        if (strpos($domain, '*.') === 0) {
+            $whitelist['wildcard'][] = substr($domain, 2);
+        } else {
+            $whitelist['exact'][$domain] = true;
+        }
+    }
+    
+    return $whitelist;
+}
+
+/**
+ * 从链接中取出归一化的 host，非 http(s) 链接返回空字符串
+ */
+function ztheme_get_url_host($url) {
+    $url = trim((string) $url);
+    if ($url === '') {
+        return '';
+    }
+    
+    // 锚点、邮件、电话、脚本等不参与外链判断
+    if ($url[0] === '#' || preg_match('#^(mailto|tel|javascript|data|ftp):#i', $url)) {
+        return '';
+    }
+    
+    // 带协议但不是 http(s) 的链接不处理
+    if (preg_match('#^[a-z][a-z0-9+.\-]*:#i', $url) && !preg_match('#^https?://#i', $url)) {
+        return '';
+    }
+    
+    // 无协议的 example.com/path 补成 //example.com/path 再解析
+    $probe = $url;
+    if (!preg_match('#^https?://#i', $probe) && strpos($probe, '//') !== 0) {
+        $probe = '//' . $probe;
+    }
+    
+    $host = wp_parse_url($probe, PHP_URL_HOST);
+    if (!$host) {
+        return '';
+    }
+    
+    $host = strtolower(rtrim($host, '.'));
+    if (strpos($host, 'www.') === 0) {
+        $host = substr($host, 4);
+    }
+    
+    return $host;
+}
+
+/**
+ * 是否为站内链接（相对路径、锚点、同 host）
+ */
+function ztheme_url_is_internal($url) {
+    $url = trim((string) $url);
+    if ($url === '' || $url[0] === '#') {
+        return true;
+    }
+    
+    $host = ztheme_get_url_host($url);
+    if ($host === '') {
+        // 非 http(s) 协议或相对链接，按站内处理（不添加 nofollow）
+        return true;
+    }
+    
+    $home_host = ztheme_get_url_host(home_url('/'));
+    
+    return $host === $home_host;
+}
+
+/**
+ * 是否命中 nofollow 白名单
+ */
+function ztheme_url_in_nofollow_whitelist($url) {
+    $host = ztheme_get_url_host($url);
+    if ($host === '') {
+        return false;
+    }
+    
+    $whitelist = ztheme_nofollow_whitelist();
+    
+    if (isset($whitelist['exact'][$host])) {
+        return true;
+    }
+    
+    foreach ($whitelist['wildcard'] as $domain) {
+        if ($host === $domain) {
+            return true;
+        }
+        $suffix = '.' . $domain;
+        if (strlen($host) > strlen($suffix) && substr($host, -strlen($suffix)) === $suffix) {
+            return true;
+        }
+    }
+    
+    return false;
+}
+
+/**
+ * 给 <a> 标签追加 rel，已存在的 rel 做合并，不产生重复属性
+ */
+function ztheme_add_link_rel($tag, $rel) {
+    if (preg_match('/\srel\s*=\s*("([^"]*)"|\'([^\']*)\')/i', $tag, $matches)) {
+        $existing = isset($matches[2]) && $matches[2] !== '' ? $matches[2] : (isset($matches[3]) ? $matches[3] : '');
+        $tokens = array_filter(preg_split('/\s+/', strtolower(trim($existing))));
+        
+        foreach (explode(' ', $rel) as $token) {
+            if (!in_array($token, $tokens, true)) {
+                $tokens[] = $token;
+            }
+        }
+        
+        $merged = implode(' ', $tokens);
+        if ($merged === strtolower(trim($existing))) {
+            return $tag;
+        }
+        
+        return preg_replace(
+            '/\srel\s*=\s*("([^"]*)"|\'([^\']*)\')/i',
+            ' rel="' . esc_attr($merged) . '"',
+            $tag,
+            1
+        );
+    }
+    
+    return ztheme_insert_link_attr($tag, 'rel="' . esc_attr($rel) . '"');
+}
+
+/**
+ * 给 <a> 标签追加 target="_blank"（已有 target 则跳过）
+ */
+function ztheme_add_link_target($tag) {
+    if (preg_match('/\starget\s*=/i', $tag)) {
+        return $tag;
+    }
+    
+    return ztheme_insert_link_attr($tag, 'target="_blank"');
+}
+
+/**
+ * 在标签结束符前插入属性
+ */
+function ztheme_insert_link_attr($tag, $attr) {
+    if (substr($tag, -2) === '/>') {
+        return rtrim(substr($tag, 0, -2)) . ' ' . $attr . ' />';
+    }
+    
+    if (substr($tag, -1) === '>') {
+        return rtrim(substr($tag, 0, -1)) . ' ' . $attr . '>';
+    }
+    
+    return $tag;
+}
+
+/**
+ * 处理正文外链：站内链接不动，白名单只补 target，其余补 external nofollow + target
+ */
+function ztheme_nofollow_links($content) {
+    return preg_replace_callback('/<a\b[^>]*>/i', function ($matches) {
+        $tag = $matches[0];
+        
+        if (!preg_match('/\shref\s*=\s*("([^"]*)"|\'([^\']*)\')/i', $tag, $href_match)) {
+            return $tag;
+        }
+        
+        $href = isset($href_match[2]) && $href_match[2] !== '' ? $href_match[2] : (isset($href_match[3]) ? $href_match[3] : '');
+        $href = trim(html_entity_decode($href, ENT_QUOTES, 'UTF-8'));
+        
+        if ($href === '') {
+            return $tag;
+        }
+        
+        if (ztheme_url_is_internal($href)) {
+            return $tag;
+        }
+        
+        if (ztheme_url_in_nofollow_whitelist($href)) {
+            return ztheme_add_link_target($tag);
+        }
+        
+        $tag = ztheme_add_link_rel($tag, 'external nofollow');
+        
+        return ztheme_add_link_target($tag);
+    }, $content);
+}
+
 // Markdown parsing
 function ztheme_parsedown() {
     if (defined('REST_REQUEST') && REST_REQUEST) {
@@ -43,14 +295,7 @@ function ztheme_parsedown() {
     $content = str_replace('<table>', '<table class="w-full text-sm text-left text-slate-500 dark:text-slate-400">', $content);
     
     if (is_single() || is_page()) {
-        preg_match_all('/href="(.*?)"/', $content, $matches);
-        if ($matches) {
-            foreach ($matches[1] as $val) {
-                if (strpos($val, home_url()) === false) {
-                    $content = str_replace("href=\"$val\"", "href=\"$val\" rel=\"external nofollow\" target=\"_blank\"", $content);
-                }
-            }
-        }
+        $content = ztheme_nofollow_links($content);
         $content = str_replace('<img ', '<img loading="lazy" ', $content);
         echo $content;
     } else {

@@ -332,5 +332,13 @@ IPinfo|聚合多接口的IP地址查询工具|https://ip.rss.ink/',
         'type' => 'textarea',
     );
     
+    $options[] = array(
+        'name' => __('外链 nofollow 白名单', 'ztheme'),
+        'desc' => __('每行一个域名，精确匹配 host（www.example.com 与 example.com 视为同一个）；填写 *.example.com 可放行该域及其所有子域；# 开头为注释。可粘贴完整网址，会自动提取域名。命中白名单的外链不添加 nofollow。留空则所有外链都添加 nofollow。', 'ztheme'),
+        'id'   => 'nofollow_whitelist',
+        'std'  => '',
+        'type' => 'textarea',
+    );
+    
     return $options;
 }
