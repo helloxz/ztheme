@@ -118,6 +118,43 @@
     @apply transition-opacity duration-200;
   }
 
+  /* 正文表格：外框只保留一层，避免与单元格边框重影 */
+  #content > .overflow-x-auto > table {
+    margin: 0;
+    border-radius: 0;
+    overflow: visible;
+    border-collapse: separate;
+    border-spacing: 0;
+  }
+
+  #content > .overflow-x-auto > table thead,
+  #content > .overflow-x-auto > table tbody,
+  #content > .overflow-x-auto > table tr {
+    border: 0;
+  }
+
+  #content > .overflow-x-auto > table th,
+  #content > .overflow-x-auto > table td {
+    border: 0;
+    border-right: 1px solid #e2e8f0;
+    border-bottom: 1px solid #e2e8f0;
+  }
+
+  #content > .overflow-x-auto > table th:last-child,
+  #content > .overflow-x-auto > table td:last-child {
+    border-right: 0;
+  }
+
+  #content > .overflow-x-auto > table tr:last-child td {
+    border-bottom: 0;
+  }
+
+  .dark #content > .overflow-x-auto > table th,
+  .dark #content > .overflow-x-auto > table td {
+    border-right-color: #334155;
+    border-bottom-color: #334155;
+  }
+
   .footer-widget ul {
     @apply m-0 list-none space-y-1.5 p-0;
   }
