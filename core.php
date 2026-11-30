@@ -589,6 +589,19 @@ function ztheme_title() {
     }
 }
 
+// Keep the document title format consistent with the theme
+add_filter('document_title_parts', function ($parts) {
+    if (is_search()) {
+        $parts['title'] = '【' . get_search_query() . '】的搜索结果';
+    } elseif (is_404()) {
+        $parts['title']   = get_bloginfo('name', 'display');
+        $parts['tagline'] = get_bloginfo('description', 'display');
+        $parts['site']    = '';
+    }
+    return $parts;
+});
+
+
 // Display articles by category
 function ztheme_get_article($cid, $num, $cat_title, $cat_url = '') {
     $cat_url = get_category_link(intval($cid));

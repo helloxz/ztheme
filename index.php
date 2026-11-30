@@ -4,6 +4,14 @@
 <!-- DEBUG: index.php main content start -->
 <!-- Main content area -->
 <div class="flex-1 min-w-0">
+    <?php if (is_home() || is_front_page()): ?>
+    <h1 class="text-2xl md:text-3xl font-bold text-slate-800 dark:text-slate-100 mb-6">最新文章</h1>
+    <?php elseif (is_search()): ?>
+    <h1 class="text-2xl md:text-3xl font-bold text-slate-800 dark:text-slate-100 mb-6">【<?php echo esc_html(get_search_query()); ?>】的搜索结果</h1>
+    <?php elseif (is_archive()): ?>
+    <h1 class="text-2xl md:text-3xl font-bold text-slate-800 dark:text-slate-100 mb-6"><?php echo wp_kses_post(get_the_archive_title()); ?></h1>
+    <?php endif; ?>
+
     <?php
     $recommend_items = array();
     $recommend = of_get_option('home_recommend');

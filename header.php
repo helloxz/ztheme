@@ -3,7 +3,6 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5">
-    <title><?php ztheme_title(); ?></title>
     <?php ztheme_seo(); ?>
     <script>
         (function() {
@@ -57,7 +56,7 @@
                                     <span class="text-white font-bold text-lg"><?php echo mb_substr(get_bloginfo('name'), 0, 1); ?></span>
                                 </div>
                                 <div>
-                                    <h1 class="text-lg font-bold text-slate-800 dark:text-slate-100 group-hover:text-primary-500 dark:group-hover:text-primary-400 transition-colors"><?php bloginfo('name'); ?></h1>
+                                    <span class="block text-lg font-bold text-slate-800 dark:text-slate-100 group-hover:text-primary-500 dark:group-hover:text-primary-400 transition-colors"><?php bloginfo('name'); ?></span>
                                 </div>
                             <?php endif; ?>
                         </a>
