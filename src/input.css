@@ -239,3 +239,49 @@
     display: none;
   }
 }
+
+/*
+ * 以下样式从原 style.css 迁移而来（style.css 不再单独加载）。
+ * 保持原有选择器和优先级，避免评论区、页脚间距发生变化。
+ */
+#respond {
+  margin-top: 18px;
+}
+
+.comment-reply-link {
+  font-size: 13px;
+  font-weight: 500;
+  color: #334155;
+}
+
+.comment-parent {
+  margin-top: 16px;
+}
+
+@media (max-width: 640px) {
+  .footer-widget {
+    margin-left: 16px;
+    margin-right: 16px;
+  }
+}
+
+/*
+ * 经典编辑器的图片对齐 / 图集样式原由 wp-block-library 提供。
+ * 该样式已在前台移除，这里补回等价规则。
+ */
+.aligncenter {
+  display: block;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.alignleft {
+  float: left;
+  margin-right: 1rem;
+}
+
+.alignright {
+  float: right;
+  margin-left: 1rem;
+}
+

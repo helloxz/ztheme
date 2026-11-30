@@ -1,0 +1,56 @@
+/*! Font Awesome Free 6.5.1 子集（自动生成，请勿手改）
+ * 重新生成：npm run icons
+ * 新增模板图标或正文图标后必须重新执行，否则新图标不会显示。
+ */
+@font-face{font-family:"Font Awesome 6 Brands";font-style:normal;font-weight:400;font-display:swap;src:url(../webfonts/subset/fa-brands-400.woff2) format("woff2")}
+@font-face{font-family:"Font Awesome 6 Free";font-style:normal;font-weight:400;font-display:swap;src:url(../webfonts/subset/fa-regular-400.woff2) format("woff2")}
+@font-face{font-family:"Font Awesome 6 Free";font-style:normal;font-weight:900;font-display:swap;src:url(../webfonts/subset/fa-solid-900.woff2) format("woff2")}
+.fa{font-family:var(--fa-style-family,"Font Awesome 6 Free");font-weight:var(--fa-style,900)}
+.fa,.fa-brands,.fa-classic,.fa-regular,.fa-sharp,.fa-solid,.fab,.far,.fas{-moz-osx-font-smoothing:grayscale;-webkit-font-smoothing:antialiased;display:var(--fa-display,inline-block);font-style:normal;font-variant:normal;line-height:1;text-rendering:auto}
+.fa-classic,.fa-regular,.fa-solid,.far,.fas{font-family:"Font Awesome 6 Free"}
+.fa-solid,.fas{font-weight:900}
+.fa-regular,.far{font-weight:400}
+.fa-brands,.fab{font-family:"Font Awesome 6 Brands";font-weight:400}
+.fa-fw{text-align:center;width:1.25em}
+.fa-flip-horizontal{-webkit-transform:scaleX(-1);transform:scaleX(-1)}
+.fa-home-alt:before,.fa-home-lg-alt:before,.fa-home:before,.fa-house:before{content:"\f015"}
+.fa-arrow-left:before{content:"\f060"}
+.fa-mail-reply:before,.fa-reply:before{content:"\f3e5"}
+.fa-chevron-left:before{content:"\f053"}
+.fa-chevron-right:before{content:"\f054"}
+.fa-arrow-right:before{content:"\f061"}
+.fa-hands-helping:before,.fa-handshake-angle:before{content:"\f4c4"}
+.fa-chain:before,.fa-link:before{content:"\f0c1"}
+.fa-magnifying-glass:before,.fa-search:before{content:"\f002"}
+.fa-arrow-up:before{content:"\f062"}
+.fa-moon:before{content:"\f186"}
+.fa-sun:before{content:"\f185"}
+.fa-bars:before,.fa-navicon:before{content:"\f0c9"}
+.fa-close:before,.fa-multiply:before,.fa-remove:before,.fa-times:before,.fa-xmark:before{content:"\f00d"}
+.fa-bell:before{content:"\f0f3"}
+.fa-cube:before{content:"\f1b2"}
+.fa-star:before{content:"\f005"}
+.fa-arrows-rotate:before,.fa-refresh:before,.fa-sync:before{content:"\f021"}
+.fa-edit:before,.fa-pen-to-square:before{content:"\f044"}
+.fa-tag:before{content:"\f02b"}
+.fa-location-dot:before,.fa-map-marker-alt:before{content:"\f3c5"}
+.fa-users:before{content:"\f0c0"}
+.fa-circle-info:before,.fa-info-circle:before{content:"\f05a"}
+.fa-check:before{content:"\f00c"}
+.fa-server:before{content:"\f233"}
+.fa-image:before{content:"\f03e"}
+.fa-windows:before{content:"\f17a"}
+.fa-location-pin:before,.fa-map-marker:before{content:"\f041"}
+.fa-face-frown:before,.fa-frown:before{content:"\f119"}
+.fa-folder-blank:before,.fa-folder:before{content:"\f07b"}
+.fa-calendar:before{content:"\f133"}
+.fa-comment:before{content:"\f075"}
+.fa-eye:before{content:"\f06e"}
+.fa-clock-four:before,.fa-clock:before{content:"\f017"}
+.fa-thumbs-up:before{content:"\f164"}
+.fa-copy:before{content:"\f0c5"}
+.fa-weixin:before{content:"\f1d7"}
+.fa-qq:before{content:"\f1d6"}
+.fa-weibo:before{content:"\f18a"}
+.fa-x-twitter:before{content:"\e61b"}
+.fa-github:before{content:"\f09b"}

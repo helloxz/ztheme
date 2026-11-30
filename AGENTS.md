@@ -10,7 +10,7 @@ ztheme 是一个基于 Tailwind CSS 和 Alpine.js 构建的现代化 WordPress �
 |------|------|------|
 | CSS 框架 | Tailwind CSS 3.x | Utility-first CSS 框架 |
 | JS 交互 | Alpine.js 3.x | 轻量级交互框架，替代 jQuery |
-| 图标 | Font Awesome 6.5.1 (Free) | CDN 引入，包含品牌图标和通用图标 |
+| 图标 | Font Awesome 6.5.1 (Free) | 本地按需子集，`npm run icons` 生成 |
 | 代码高亮 | highlight.js 11.9.0 | 代码语法高亮 |
 | 代码主题 | Monokai Sublime | 深色代码主题 |
 | Markdown | Parsedown 1.7.4 | Markdown 解析器 |
@@ -215,6 +215,38 @@ npm run watch
 npm run build
 ```
 
+## 图标子集（Font Awesome）
+
+主题不再加载完整的 Font Awesome（约 400KB），而是按需生成子集（约 10KB）：
+
+- 生成命令：`npm run icons`
+- 产物：`static/fontawesome/css/subset.css` + `static/fontawesome/webfonts/subset/*.woff2`
+- 源文件 `static/fontawesome/css/all.min.css` 与 `webfonts/fa-*.woff2` 只用于生成子集，页面不会加载。
+
+**新增图标后必须重新执行 `npm run icons`，否则新图标不会显示。**
+
+- 模板 / JS 里的图标会被自动扫描，写法需保持 `fa-solid fa-xxx`、`fa-regular fa-xxx`、`fa-brands fa-xxx`。
+- 正文（文章内容）里额外使用的图标不会被扫描到，需手动加到 `scripts/build-icons.mjs` 的 `CONTENT_ICONS` 中。
+- 生成脚本会打印字体里不存在的图标名，按提示修正即可。
+
+## 本地测试
+
+测试站地址：**http://test.xiaoz.org/**（与本目录共用同一份主题代码，数据是另一套，文章 ID 与线上不同）。
+
+需要把测试域名指向本机（一次性配置）：
+
+```bash
+echo "127.0.0.1 test.xiaoz.org" | sudo tee -a /etc/hosts
+```
+
+- 浏览器访问 `http://test.xiaoz.org/`。
+- 不方便改 hosts 时，可以用 Host 头直接请求：
+  ```bash
+  curl -s -H "Host: test.xiaoz.org" http://127.0.0.1/ | head
+  ```
+- 测试站只有 HTTP，`https://test.xiaoz.org` 不是本站。
+- 注意：Chrome 会拦截「公网域名解析到 127.0.0.1」的请求（报 `ERR_BLOCKED_BY_CLIENT`）。用无头浏览器做渲染/性能测试时，需要通过本地反代，或把页面资源域名改写成 `127.0.0.1`。
+
 ## 自定义开发
 
 ### 修改颜色主题
@@ -241,7 +273,7 @@ npm run build
 2. 设置参数使用 `of_get_option('参数名')` 获取
 3. 暗色模式使用 Tailwind 的 `dark:` 前缀
 4. Alpine.js 组件使用 `x-data`、`x-show` 等指令
-5. 图标使用 Font Awesome 6.5.1 (Free)，通过 CDN 引入
+5. 图标使用 Font Awesome 6.5.1 (Free) 子集，新增图标后需运行 `npm run icons`（详见上文「图标子集」）
 
 ## 兼容性
 

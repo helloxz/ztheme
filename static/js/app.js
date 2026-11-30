@@ -6,12 +6,12 @@
 // Code highlighting and copy buttons
 function initHighlightAndCopyButtons() {
     document.querySelectorAll('pre code').forEach((block) => {
-        // Highlight if not already done
-        if (!block.dataset.highlighted) {
+        // Highlight if not already done（非文章页不加载 highlight.js）
+        if (window.hljs && !block.dataset.highlighted) {
             hljs.highlightElement(block);
             block.dataset.highlighted = 'yes';
         }
-        
+
         // Add copy button if not exists
         if (!block.parentNode.querySelector('.copy-btn')) {
             const pre = block.parentNode;

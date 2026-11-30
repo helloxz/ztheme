@@ -4,10 +4,12 @@
   "description": "A modern WordPress theme with Tailwind CSS and Alpine.js",
   "scripts": {
     "build": "npx tailwindcss -i src/input.css -o dist/styles.css --minify",
-    "watch": "npx tailwindcss -i src/input.css -o dist/styles.css --watch"
+    "watch": "npx tailwindcss -i src/input.css -o dist/styles.css --watch",
+    "icons": "node scripts/build-icons.mjs"
   },
   "devDependencies": {
     "@tailwindcss/typography": "^0.5.20",
+    "subset-font": "^2.9.0",
     "tailwindcss": "^3.4.0"
   }
 }

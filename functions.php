@@ -25,23 +25,31 @@ function ztheme_enqueue_assets() {
     $theme_version = wp_get_theme()->get('Version');
     $template_uri = get_template_directory_uri();
     
+    // Font Awesome（子集，由 npm run icons 生成）
+    $fa_css = get_template_directory() . '/static/fontawesome/css/subset.css';
+    $fa_version = file_exists($fa_css) ? filemtime($fa_css) : '6.5.1';
+    wp_enqueue_style('ztheme-fontawesome', $template_uri . '/static/fontawesome/css/subset.css', array(), $fa_version);
+    
     // Main stylesheet (Tailwind CSS)
-    wp_enqueue_style('ztheme-style', $template_uri . '/dist/styles.css', array(), $theme_version);
+    wp_enqueue_style('ztheme-style', $template_uri . '/dist/styles.css', array('ztheme-fontawesome'), $theme_version);
     
-    // Theme style.css
-    wp_enqueue_style('ztheme-style-css', $template_uri . '/style.css', array(), $theme_version);
-    
-    // Highlight.js CSS
-    wp_enqueue_style('ztheme-highlight', $template_uri . '/static/css/monokai-sublime.min.css', array(), '11.9.0');
-    
-    // Highlight.js
-    wp_enqueue_script('ztheme-highlight', $template_uri . '/static/js/highlight.min.js', array(), '11.9.0', true);
+    // 代码高亮只在文章/页面加载：正文是 Markdown，原文里没有 <pre>，无法可靠预判
+    $need_highlight = is_singular();
+
+    if ($need_highlight) {
+        // Highlight.js CSS
+        wp_enqueue_style('ztheme-highlight', $template_uri . '/static/css/monokai-sublime.min.css', array(), '11.9.0');
+
+        // Highlight.js
+        wp_enqueue_script('ztheme-highlight', $template_uri . '/static/js/highlight.min.js', array(), '11.9.0', true);
+    }
     
     // Alpine.js
     wp_enqueue_script('ztheme-alpine', $template_uri . '/static/js/alpine.min.js', array(), '3.13.0', true);
     
     // Main app JS
-    wp_enqueue_script('ztheme-app', $template_uri . '/static/js/app.js', array('ztheme-highlight'), $theme_version, true);
+    $app_deps = $need_highlight ? array('ztheme-highlight') : array();
+    wp_enqueue_script('ztheme-app', $template_uri . '/static/js/app.js', $app_deps, $theme_version, true);
     
     // Comment reply script
     if (is_singular() && comments_open() && get_option('thread_comments')) {
@@ -49,6 +57,17 @@ function ztheme_enqueue_assets() {
     }
 }
 add_action('wp_enqueue_scripts', 'ztheme_enqueue_assets');
+
+// 前台移除区块样式（主题已禁用 Gutenberg，内容为 Markdown，无区块元素）
+function ztheme_dequeue_block_styles() {
+    if (is_admin()) {
+        return;
+    }
+    wp_dequeue_style('wp-block-library');
+    wp_dequeue_style('wp-block-library-theme');
+    wp_dequeue_style('classic-theme-styles');
+}
+add_action('wp_enqueue_scripts', 'ztheme_dequeue_block_styles', 100);
 
 // Theme setup
 function ztheme_setup() {

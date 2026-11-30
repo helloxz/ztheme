@@ -14,8 +14,6 @@
             }
         })();
     </script>
-    <link rel="stylesheet" href="<?php echo get_template_directory_uri(); ?>/static/fontawesome/css/all.min.css">
-    <link rel="stylesheet" href="<?php echo get_template_directory_uri(); ?>/dist/styles.css?v=<?php echo wp_get_theme()->get('Version'); ?>">
     <?php if (!empty(of_get_option('analysis'))): ?>
     <script><?php echo of_get_option('analysis'); ?></script>
     <?php endif; ?>
