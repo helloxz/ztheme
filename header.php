@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-cmn-Hans" x-data="{ dark: localStorage.getItem('theme') === 'dark' }" :class="{ 'dark': dark }" class="scroll-smooth">
+<html <?php language_attributes(); ?> x-data="{ dark: localStorage.getItem('theme') === 'dark' }" :class="{ 'dark': dark }" class="scroll-smooth">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5">

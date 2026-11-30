@@ -601,6 +601,335 @@ add_filter('document_title_parts', function ($parts) {
     return $parts;
 });
 
+// Use a consistent zh-CN language attribute
+add_filter('language_attributes', function ($output) {
+    return preg_replace('/lang="[^"]*"/', 'lang="zh-CN"', $output, 1);
+});
+
+// Do not index 404 pages
+add_filter('wp_robots', 'ztheme_robots_404');
+function ztheme_robots_404($robots) {
+    if (is_404()) {
+        return wp_robots_no_robots($robots);
+    }
+    return $robots;
+}
+
+// Canonical URL for the home page and archives (WordPress core handles singular pages)
+add_action('wp_head', 'ztheme_canonical_url', 1);
+function ztheme_canonical_url() {
+    if (is_singular() || is_404() || is_search() || is_feed()) {
+        return;
+    }
+
+    if (!is_home() && !is_front_page() && !is_archive()) {
+        return;
+    }
+
+    $url = ztheme_current_url();
+    if (empty($url)) {
+        return;
+    }
+
+    echo '<link rel="canonical" href="' . esc_url($url) . '" />' . "\n";
+}
+
+// Current canonical URL used by the canonical tag and JSON-LD
+function ztheme_current_url() {
+    if (is_singular()) {
+        return get_permalink();
+    }
+
+    $paged = max(1, (int) get_query_var('paged'), (int) get_query_var('page'));
+    $url   = get_pagenum_link($paged);
+    $parts = wp_parse_url($url);
+    $path  = !empty($parts['path']) ? $parts['path'] : '/';
+    $url   = home_url($path);
+
+    // Keep pagination when the site uses plain permalinks, drop tracking parameters.
+    if (!empty($parts['query'])) {
+        parse_str($parts['query'], $query_args);
+        $query_args = array_intersect_key($query_args, array_flip(array('paged', 'page')));
+        if (!empty($query_args)) {
+            $url = add_query_arg($query_args, $url);
+        }
+    }
+
+    return $url;
+}
+
+// Clean text for structured data descriptions
+function ztheme_schema_description($post = null) {
+    $post = get_post($post);
+    if (!$post) {
+        return '';
+    }
+
+    $text = has_excerpt($post) ? get_the_excerpt($post) : $post->post_content;
+    $text = strip_shortcodes((string) $text);
+    $text = preg_replace('/```.*?```/s', ' ', $text);
+    $text = preg_replace('/!\[[^\]]*\]\([^)]*\)/', ' ', $text);
+    $text = preg_replace('/\[([^\]]+)\]\([^)]*\)/', '$1', $text);
+    $text = preg_replace('/^\s{0,3}#{1,6}\s*/m', '', $text);
+    $text = preg_replace('/^\s{0,3}>\s?/m', '', $text);
+    $text = preg_replace('/^\s*(?:[-*+]|\d+\.)\s+/m', '', $text);
+    $text = strip_tags($text);
+    $text = preg_replace('/\s+/u', ' ', $text);
+    $text = trim($text);
+
+    if (function_exists('mb_substr')) {
+        return mb_substr($text, 0, 160, 'UTF-8');
+    }
+    return substr($text, 0, 160);
+}
+
+// Breadcrumb items used by JSON-LD
+function ztheme_get_breadcrumb_items() {
+    $items = array(
+        array('name' => '首页', 'url' => home_url('/')),
+    );
+
+    if (is_front_page() || is_home()) {
+        return $items;
+    }
+
+    if (is_category()) {
+        $term = get_queried_object();
+        if ($term instanceof WP_Term) {
+            foreach (array_reverse(get_ancestors($term->term_id, 'category')) as $ancestor_id) {
+                $ancestor = get_term($ancestor_id, 'category');
+                if ($ancestor && !is_wp_error($ancestor)) {
+                    $items[] = array('name' => $ancestor->name, 'url' => get_category_link($ancestor));
+                }
+            }
+            $items[] = array('name' => $term->name, 'url' => get_category_link($term));
+        }
+    } elseif (is_tag()) {
+        $term = get_queried_object();
+        if ($term instanceof WP_Term) {
+            $items[] = array('name' => $term->name, 'url' => get_term_link($term));
+        }
+    } elseif (is_author()) {
+        $author = get_queried_object();
+        if ($author instanceof WP_User) {
+            $items[] = array('name' => $author->display_name, 'url' => get_author_posts_url($author->ID));
+        }
+    } elseif (is_single()) {
+        $categories = get_the_category();
+        if (!empty($categories)) {
+            $cat = $categories[0];
+            foreach (array_reverse(get_ancestors($cat->term_id, 'category')) as $ancestor_id) {
+                $ancestor = get_term($ancestor_id, 'category');
+                if ($ancestor && !is_wp_error($ancestor)) {
+                    $items[] = array('name' => $ancestor->name, 'url' => get_category_link($ancestor));
+                }
+            }
+            $items[] = array('name' => $cat->name, 'url' => get_category_link($cat));
+        }
+        $items[] = array('name' => get_the_title(), 'url' => get_permalink());
+    } elseif (is_page()) {
+        foreach (array_reverse(get_post_ancestors(get_the_ID())) as $ancestor_id) {
+            $items[] = array('name' => get_the_title($ancestor_id), 'url' => get_permalink($ancestor_id));
+        }
+        $items[] = array('name' => get_the_title(), 'url' => get_permalink());
+    } elseif (is_archive()) {
+        $title = wp_strip_all_tags(get_the_archive_title());
+        if ($title !== '') {
+            $items[] = array('name' => $title, 'url' => ztheme_current_url());
+        }
+    } elseif (is_search()) {
+        return array();
+    }
+
+    return $items;
+}
+
+// JSON-LD structured data
+add_action('wp_head', 'ztheme_json_ld', 20);
+function ztheme_json_ld() {
+    if (is_404() || is_search() || is_feed()) {
+        return;
+    }
+
+    $home_url   = home_url('/');
+    $site_name  = get_bloginfo('name');
+    $language   = 'zh-CN';
+    $graph      = array();
+
+    $website = array(
+        '@type'       => 'WebSite',
+        '@id'         => $home_url . '#website',
+        'url'         => $home_url,
+        'name'        => $site_name,
+        'description' => get_bloginfo('description'),
+        'inLanguage'  => $language,
+    );
+
+    if (is_home() || is_front_page()) {
+        $website['potentialAction'] = array(
+            '@type'       => 'SearchAction',
+            'target'      => array(
+                '@type'       => 'EntryPoint',
+                'urlTemplate' => $home_url . '?s={search_term_string}',
+            ),
+            'query-input' => 'required name=search_term_string',
+        );
+    }
+    $graph[] = $website;
+
+    $organization = array(
+        '@type' => 'Organization',
+        '@id'   => $home_url . '#organization',
+        'name'  => $site_name,
+        'url'   => $home_url,
+    );
+    $logo = get_site_icon_url(512);
+    if (!$logo) {
+        $custom_logo_id = get_theme_mod('custom_logo');
+        if ($custom_logo_id) {
+            $logo = wp_get_attachment_image_url($custom_logo_id, 'full');
+        }
+    }
+    if ($logo) {
+        $organization['logo'] = array(
+            '@type' => 'ImageObject',
+            'url'   => $logo,
+        );
+    }
+    $graph[] = $organization;
+
+    if (is_singular('post')) {
+        global $post;
+
+        $author_id   = (int) $post->post_author;
+        $author_name = get_the_author_meta('display_name', $author_id);
+        if (!$author_name) {
+            $author_name = get_the_author_meta('nickname', $author_id);
+        }
+        $author_url = get_author_posts_url($author_id);
+
+        $author = array(
+            '@type' => 'Person',
+            '@id'   => $author_url . '#person',
+            'name'  => $author_name,
+            'url'   => $author_url,
+        );
+        $avatar = get_avatar_url($author_id, array('size' => 96));
+        if ($avatar) {
+            $author['image'] = $avatar;
+        }
+        $same_as = array();
+        foreach (array('github', 'twitter', 'weibo') as $social_key) {
+            $social_url = of_get_option($social_key);
+            if (!empty($social_url) && is_string($social_url) && filter_var($social_url, FILTER_VALIDATE_URL)) {
+                $same_as[] = $social_url;
+            }
+        }
+        if (!empty($same_as)) {
+            $author['sameAs'] = array_values(array_unique($same_as));
+        }
+        $graph[] = $author;
+
+        $post_url    = get_permalink($post);
+        $image       = get_the_post_thumbnail_url($post, 'full');
+        if (!$image) {
+            if (preg_match('/<img[^>]+src=[\'"]([^\'"]+)[\'"]/i', $post->post_content, $matches)) {
+                $image = $matches[1];
+            } elseif (preg_match('/!\[[^\]]*\]\(([^)\s]+)/', $post->post_content, $matches)) {
+                $image = $matches[1];
+            }
+        }
+        if ($image && strpos($image, '//') === 0) {
+            $image = set_url_scheme($image);
+        } elseif ($image && strpos($image, '/') === 0) {
+            $image = home_url($image);
+        }
+
+        $categories = get_the_category($post->ID);
+        $tags       = get_the_tags($post->ID);
+        $keywords   = array();
+        if ($tags) {
+            foreach ($tags as $tag) {
+                $keywords[] = $tag->name;
+            }
+        }
+
+        $article = array(
+            '@type'            => 'BlogPosting',
+            '@id'              => $post_url . '#article',
+            'mainEntityOfPage' => array(
+                '@type' => 'WebPage',
+                '@id'   => $post_url,
+            ),
+            'headline'         => get_the_title($post),
+            'description'      => ztheme_schema_description($post),
+            'datePublished'    => get_the_date('c', $post),
+            'dateModified'     => get_the_modified_date('c', $post),
+            'author'           => array('@id' => $author_url . '#person'),
+            'publisher'        => array('@id' => $home_url . '#organization'),
+            'isPartOf'         => array('@id' => $home_url . '#website'),
+            'inLanguage'       => $language,
+            'commentCount'     => (int) get_comments_number($post),
+        );
+        if ($image) {
+            $article['image'] = array(esc_url_raw($image));
+        }
+        if (!empty($categories)) {
+            $article['articleSection'] = $categories[0]->name;
+        }
+        if (!empty($keywords)) {
+            $article['keywords'] = implode(', ', $keywords);
+        }
+        $graph[] = $article;
+    } elseif (is_page()) {
+        global $post;
+        $page_url = get_permalink($post);
+        $graph[]  = array(
+            '@type'       => 'WebPage',
+            '@id'         => $page_url . '#webpage',
+            'url'         => $page_url,
+            'name'        => get_the_title($post),
+            'description' => ztheme_schema_description($post),
+            'isPartOf'    => array('@id' => $home_url . '#website'),
+            'inLanguage'  => $language,
+        );
+    }
+
+    $breadcrumbs = ztheme_get_breadcrumb_items();
+    if (count($breadcrumbs) > 1) {
+        $breadcrumb_items = array();
+        foreach ($breadcrumbs as $index => $crumb) {
+            $item = array(
+                '@type'    => 'ListItem',
+                'position' => $index + 1,
+                'name'     => $crumb['name'],
+            );
+            if (!empty($crumb['url'])) {
+                $item['item'] = $crumb['url'];
+            }
+            $breadcrumb_items[] = $item;
+        }
+        $graph[] = array(
+            '@type'           => 'BreadcrumbList',
+            '@id'             => ztheme_current_url() . '#breadcrumb',
+            'itemListElement' => $breadcrumb_items,
+        );
+    }
+
+    if (empty($graph)) {
+        return;
+    }
+
+    $data = array(
+        '@context' => 'https://schema.org',
+        '@graph'   => $graph,
+    );
+
+    echo '<script type="application/ld+json">'
+        . wp_json_encode($data, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT)
+        . '</script>' . "\n";
+}
+
 
 // Display articles by category
 function ztheme_get_article($cid, $num, $cat_title, $cat_url = '') {

@@ -21,7 +21,19 @@
                 </span>
                 <span class="flex items-center gap-1">
                     <i class="fa-regular fa-calendar text-sm"></i>
-                    <?php the_time('Y-m-d'); ?>
+                    <time datetime="<?php echo esc_attr(get_the_time('c')); ?>"><?php the_time('Y-m-d'); ?></time>
+                </span>
+                <?php if (get_the_time('Y-m-d') != get_the_modified_time('Y-m-d')): ?>
+                <span class="flex items-center gap-1 text-orange-500">
+                    <i class="fa-solid fa-arrows-rotate text-sm"></i>
+                    <time datetime="<?php echo esc_attr(get_the_modified_time('c')); ?>">更新于：<?php the_modified_time('Y-m-d'); ?></time>
+                </span>
+                <?php endif; ?>
+                <span class="flex items-center gap-1">
+                    <?php echo get_avatar(get_the_author_meta('ID'), 20, '', '', array('class' => 'rounded-full')); ?>
+                    <a rel="author" href="<?php echo esc_url(get_author_posts_url(get_the_author_meta('ID'))); ?>" class="hover:text-primary-500 dark:hover:text-primary-400 transition-colors">
+                        <?php echo esc_html(get_the_author_meta('display_name')); ?>
+                    </a>
                 </span>
                 <span class="flex items-center gap-1">
                     <i class="fa-regular fa-eye text-sm"></i>
