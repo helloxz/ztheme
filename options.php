@@ -347,6 +347,52 @@ IPinfo|聚合多接口的IP地址查询工具|https://ip.rss.ink/',
         'std'  => '',
         'type' => 'textarea',
     );
-    
+
+    // AI Settings
+    $options[] = array(
+        'name' => 'AI 设置',
+        'type' => 'heading',
+    );
+
+    $options[] = array(
+        'name' => __('启用 AI 摘要', 'ztheme'),
+        'desc' => __('启用后，文章编辑页的「摘要」框会显示「AI 生成摘要」按钮。', 'ztheme'),
+        'id'   => 'ai_enabled',
+        'std'  => '0',
+        'type' => 'checkbox',
+    );
+
+    $options[] = array(
+        'name' => __('接口地址', 'ztheme'),
+        'desc' => __('OpenAI Chat 兼容接口地址，例如 https://api.openai.com/v1；也可以直接填写完整的 https://api.openai.com/v1/chat/completions。', 'ztheme'),
+        'id'   => 'ai_endpoint',
+        'std'  => '',
+        'type' => 'text',
+    );
+
+    $options[] = array(
+        'name' => __('API Key', 'ztheme'),
+        'desc' => __('接口密钥。为避免密钥随数据库备份泄露，也可以在 wp-config.php 中定义 ZTHEME_AI_API_KEY 常量，常量优先。', 'ztheme'),
+        'id'   => 'ai_api_key',
+        'std'  => '',
+        'type' => 'password',
+    );
+
+    $options[] = array(
+        'name' => __('模型', 'ztheme'),
+        'desc' => __('填写接口支持的模型名称，例如 gpt-4o-mini、deepseek-chat。', 'ztheme'),
+        'id'   => 'ai_model',
+        'std'  => '',
+        'type' => 'text',
+    );
+
+    $options[] = array(
+        'name' => __('关闭思考', 'ztheme'),
+        'desc' => __('勾选后在请求中加入 enable_thinking: false，让摘要生成更快、更省 token；如果接口不接受该参数，会自动去掉并重试一次。', 'ztheme'),
+        'id'   => 'ai_disable_thinking',
+        'std'  => '1',
+        'type' => 'checkbox',
+    );
+
     return $options;
 }

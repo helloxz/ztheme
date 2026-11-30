@@ -95,7 +95,12 @@
                 
                 <!-- Excerpt -->
                 <p class="text-slate-600 dark:text-slate-400 text-sm leading-6 mb-3 line-clamp-2 min-h-[3rem]">
-                    <?php the_content(); ?>
+                    <?php $ztheme_card_excerpt = ztheme_get_excerpt_text(get_the_ID(), 120); ?>
+                    <?php if ('' !== $ztheme_card_excerpt) : ?>
+                        <?php echo esc_html($ztheme_card_excerpt); ?>
+                    <?php else : ?>
+                        <?php the_content(); ?>
+                    <?php endif; ?>
                 </p>
                 
                 <!-- Read more -->
@@ -187,7 +192,13 @@
                     <h3 class="text-base font-semibold text-slate-800 dark:text-slate-100 line-clamp-2 leading-snug">
                         <a href="<?php the_permalink(); ?>" class="hover:text-primary-500 dark:hover:text-primary-400 transition-colors"><?php the_title(); ?></a>
                     </h3>
-                    <p class="text-sm text-slate-500 dark:text-slate-400 mt-1.5 line-clamp-2 leading-relaxed"><?php echo esc_html(wp_trim_words(get_the_excerpt(), 36)); ?></p>
+                    <p class="text-sm text-slate-500 dark:text-slate-400 mt-1.5 line-clamp-2 leading-relaxed"><?php
+                        $ztheme_featured_excerpt = ztheme_get_excerpt_text(get_the_ID(), 120);
+                        if ('' === $ztheme_featured_excerpt) {
+                            $ztheme_featured_excerpt = wp_trim_words(get_the_excerpt(), 36);
+                        }
+                        echo esc_html($ztheme_featured_excerpt);
+                    ?></p>
                     <div class="mt-auto pt-3 flex items-center justify-between text-xs">
                         <span class="inline-flex items-center px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 font-medium"><?php echo esc_html(get_ztheme_category()); ?></span>
                         <span class="flex items-center gap-1 text-slate-400 dark:text-slate-500">

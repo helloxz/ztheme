@@ -548,14 +548,22 @@ function ztheme_seo() {
         $newkey = $newkey . $category[0]->name;
         
         global $post;
-        $content = strip_tags($post->post_content);
-        $description = mb_substr($content, 0, 200, 'UTF-8');
-        $description = str_replace(array("\r\n", "\n", "\""), array('', '', "'"), $description);
-        $description .= '...';
+        $description = ztheme_get_excerpt_text($post, 160);
+        if ('' === $description) {
+            $content_text = ztheme_clean_post_text($post->post_content);
+            $description  = mb_substr($content_text, 0, 160, 'UTF-8');
+            if (mb_strlen($content_text, 'UTF-8') > 160) {
+                $description .= '...';
+            }
+        }
         
         echo '<meta name="keywords" content="' . esc_attr($newkey) . '" />' . "\n\t";
         echo '<meta name="description" content="' . esc_attr($description) . '" />' . "\n";
     } elseif (is_page()) {
+        $page_excerpt = ztheme_get_excerpt_text(get_queried_object_id(), 160);
+        if ('' !== $page_excerpt) {
+            $description = $page_excerpt;
+        }
         echo '<meta name="keywords" content="' . esc_attr($keywords) . '" />' . "\n\t";
         echo '<meta name="description" content="' . esc_attr($description) . '" />' . "\n";
     } else {
@@ -658,14 +666,8 @@ function ztheme_current_url() {
     return $url;
 }
 
-// Clean text for structured data descriptions
-function ztheme_schema_description($post = null) {
-    $post = get_post($post);
-    if (!$post) {
-        return '';
-    }
-
-    $text = has_excerpt($post) ? get_the_excerpt($post) : $post->post_content;
+// Convert post content or an excerpt to plain text
+function ztheme_clean_post_text($text, $limit = 0) {
     $text = strip_shortcodes((string) $text);
     $text = preg_replace('/```.*?```/s', ' ', $text);
     $text = preg_replace('/!\[[^\]]*\]\([^)]*\)/', ' ', $text);
@@ -673,9 +675,39 @@ function ztheme_schema_description($post = null) {
     $text = preg_replace('/^\s{0,3}#{1,6}\s*/m', '', $text);
     $text = preg_replace('/^\s{0,3}>\s?/m', '', $text);
     $text = preg_replace('/^\s*(?:[-*+]|\d+\.)\s+/m', '', $text);
-    $text = strip_tags($text);
+    $text = wp_strip_all_tags($text);
+    $text = html_entity_decode($text, ENT_QUOTES, 'UTF-8');
     $text = preg_replace('/\s+/u', ' ', $text);
     $text = trim($text);
+
+    if ($limit > 0 && mb_strlen($text, 'UTF-8') > $limit) {
+        $text = mb_substr($text, 0, $limit, 'UTF-8') . '…';
+    }
+
+    return $text;
+}
+
+// Manual or AI excerpt as plain text; empty when the post has no excerpt
+function ztheme_get_excerpt_text($post = null, $limit = 0) {
+    $post = get_post($post);
+    if (!$post || !has_excerpt($post)) {
+        return '';
+    }
+
+    return ztheme_clean_post_text($post->post_excerpt, $limit);
+}
+
+// Clean text for structured data descriptions
+function ztheme_schema_description($post = null) {
+    $post = get_post($post);
+    if (!$post) {
+        return '';
+    }
+
+    $text = ztheme_get_excerpt_text($post);
+    if ('' === $text) {
+        $text = ztheme_clean_post_text($post->post_content);
+    }
 
     if (function_exists('mb_substr')) {
         return mb_substr($text, 0, 160, 'UTF-8');

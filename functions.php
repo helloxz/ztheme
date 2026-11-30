@@ -7,6 +7,9 @@
 // Load core functions
 get_template_part('core');
 
+// AI excerpt generator (admin)
+get_template_part('inc/ai-excerpt');
+
 // Exclude categories from homepage
 function ztheme_exclude_category_home($query) {
     if ($query->is_home) {

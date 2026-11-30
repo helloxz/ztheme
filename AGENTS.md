@@ -80,6 +80,7 @@ ztheme/
 - 代码块复制按钮
 - 图片灯箱查看
 - 毛玻璃效果导航栏
+- 后台「AI 生成摘要」按钮（调用 OpenAI Chat 兼容接口）
 
 ### 已禁用的功能
 
@@ -178,6 +179,13 @@ ztheme/
 - `smtp_password` - 邮箱密码
 - `smtp_protocol` - 发件协议（none/ssl/tls）
 - `is_smtp` - 是否启用 SMTP
+
+### AI 设置
+- `ai_enabled` - 启用文章编辑页的「AI 生成摘要」按钮
+- `ai_endpoint` - OpenAI Chat 兼容接口地址
+- `ai_api_key` - 接口密钥（可被 wp-config.php 的 `ZTHEME_AI_API_KEY` 常量覆盖）
+- `ai_model` - 模型名称
+- `ai_disable_thinking` - 关闭思考（发送 `enable_thinking: false`，接口不支持时自动重试）
 
 ## 推荐选项格式
 
