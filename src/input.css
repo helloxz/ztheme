@@ -148,9 +148,12 @@
     border-bottom: 1px solid #e2e8f0;
   }
 
+  /* 末列：去掉右边框，并补回 prose 清零的右内边距（与首列 1em 对称） */
   #content > .overflow-x-auto > table th:last-child,
-  #content > .overflow-x-auto > table td:last-child {
+  #content > .overflow-x-auto > table td:last-child,
+  #content > .overflow-x-auto > table tfoot td:last-child {
     border-right: 0;
+    padding-inline-end: 1em;
   }
 
   #content > .overflow-x-auto > table tr:last-child td {
@@ -161,6 +164,18 @@
   .dark #content > .overflow-x-auto > table td {
     border-right-color: #334155;
     border-bottom-color: #334155;
+  }
+
+  /* 窄屏：单元格不折行，表格按内容展开，交给外层容器横滑 */
+  @media (max-width: 768px) {
+    #content > .overflow-x-auto > table {
+      min-width: max-content;
+    }
+
+    #content > .overflow-x-auto > table th,
+    #content > .overflow-x-auto > table td {
+      white-space: nowrap;
+    }
   }
 
   .footer-widget ul {
