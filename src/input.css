@@ -62,6 +62,14 @@
     @apply w-full px-3 py-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 dark:focus:ring-primary-400 dark:focus:border-primary-400 outline-none transition-all;
   }
   
+  /* 导航栏站点 Logo（主题设置中的网络 Logo），与标题同高 32px */
+  .site-logo {
+    width: auto;
+    height: 2rem;
+    max-width: 200px;
+    object-fit: contain;
+  }
+  
   .nav-link {
     @apply px-3 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:text-primary-500 dark:hover:text-primary-400 transition-colors rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800;
   }

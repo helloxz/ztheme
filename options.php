@@ -49,6 +49,14 @@ function optionsframework_options() {
     );
     
     $options[] = array(
+        'name' => __('网站Logo', 'ztheme'),
+        'desc' => __('填写 Logo 图片的完整 URL 地址。留空则沿用 WordPress 自定义 Logo 或站点名称。建议使用透明背景的 PNG / SVG，高度 40px 左右', 'ztheme'),
+        'id'   => 'logo_url',
+        'std'  => '',
+        'type' => 'text',
+    );
+    
+    $options[] = array(
         'name' => __('底部版权', 'ztheme'),
         'desc' => __('支持HTML代码', 'ztheme'),
         'id'   => 'footer',

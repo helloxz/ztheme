@@ -49,7 +49,13 @@
                     <!-- Logo -->
                     <div class="flex-shrink-0">
                         <a href="<?php bloginfo('url'); ?>" class="flex items-center gap-3 group">
-                            <?php if (has_custom_logo()): ?>
+                            <?php $ztheme_logo_url = trim((string) of_get_option('logo_url', '')); ?>
+                            <?php if (!empty($ztheme_logo_url)): ?>
+                                <img src="<?php echo esc_url($ztheme_logo_url); ?>" alt="<?php echo esc_attr(get_bloginfo('name')); ?>" class="site-logo" loading="eager">
+                                <div>
+                                    <span class="block text-lg font-bold text-slate-800 dark:text-slate-100 group-hover:text-primary-500 dark:group-hover:text-primary-400 transition-colors"><?php bloginfo('name'); ?></span>
+                                </div>
+                            <?php elseif (has_custom_logo()): ?>
                                 <?php the_custom_logo(); ?>
                             <?php else: ?>
                                 <div class="w-8 h-8 bg-primary-500 rounded-lg flex items-center justify-center">
